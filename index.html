@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMonster Pro</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #000000;
+            --surface: #0a0a0a;
+            --border: #2a2a2a;
+            --accent: #ffffff;
+            --text: #ffffff;
+            --muted: #666666;
+            --success: #ffffff;
+            --cell-bg: #0d0d0d;
+            --cell-hover: #141414;
+            --font-heading: 'Syne', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 1200px;
+            padding: 2rem;
+        }
+
+        /* Header & Date Nav */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-area {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 2.4rem;
+            letter-spacing: -1px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1;
+        }
+
+        .logo span.pro {
+            background: var(--text);
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 1.2rem;
+            transform: translateY(-2px);
+        }
+
+        .tagline {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .date-nav button {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .date-nav button:hover {
+            border-color: var(--text);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .date-label {
+            font-size: 14px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 1px;
+            min-width: 180px;
+            text-align: center;
+            font-family: var(--font-heading);
+            text-transform: uppercase;
+        }
+
+        /* Progress Bar & Incentives */
+        .progress-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-title {
+            font-family: var(--font-heading);
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .progress-pct {
+            font-family: var(--font-heading);
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+            transition: color 0.3s;
+        }
+
+        .bar-track {
+            height: 12px;
+            background: #111;
+            border-radius: 6px;
+            position: relative;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.4s ease;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .milestone-marker {
+            position: absolute;
+            top: -4px;
+            width: 2px;
+            height: 20px;
+            background: #333;
+            border-radius: 1px;
+            z-index: 10;
+            transition: background 0.3s;
+        }
+
+        .milestone-label {
+            position: absolute;
+            top: -24px;
+            font-size: 11px;
+            color: var(--muted);
+            transform: translateX(-50%);
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        .milestone-marker.reached {
+            background: var(--text);
+        }
+
+        .milestone-marker.reached .milestone-label {
+            color: var(--text);
+        }
+
+        .incentives-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .incentive-chip {
+            background: #0d0d0d;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .incentive-chip:hover {
+            border-color: #555;
+            transform: translateY(-2px);
+        }
+
+        .incentive-chip.unlocked {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.03);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
+        }
+
+        .incentive-chip .ic-label {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 1px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .incentive-chip.unlocked .ic-label {
+            color: var(--accent);
+        }
+
+        .incentive-chip .ic-val {
+            font-size: 14px;
+            color: #888;
+            word-wrap: break-word;
+            font-family: var(--font-heading);
+            font-weight: 400;
+        }
+
+        .incentive-chip.unlocked .ic-val {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .incentive-chip .ic-edit {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 10px;
+            color: var(--muted);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .incentive-chip:hover .ic-edit {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        /* Main Grid */
+        .grid-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .grid-row {
+            display: grid;
+            grid-template-columns: 140px repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .row-header {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding-top: 10px;
+            border-right: 1px solid var(--border);
+            padding-right: 1rem;
+        }
+
+        .row-title {
+            font-family: var(--font-heading);
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.3;
+            letter-spacing: 1px;
+        }
+
+        .row-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 6px;
+            letter-spacing: 1.5px;
+        }
+
+        /* Grid Cells */
+        .cell {
+            background: var(--cell-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .cell:hover {
+            background: var(--cell-hover);
+            border-color: #444;
+        }
+
+        .cell.done-cell {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .cell-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cell-time {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 14px;
+            color: #777;
+            letter-spacing: 1px;
+        }
+
+        .cell.done-cell .cell-time {
+            color: var(--accent);
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #555;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox:hover {
+            border-color: #888;
+        }
+
+        .cell.done-cell .checkbox {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .cell.done-cell .checkbox::after {
+            content: '';
+            display: block;
+            width: 6px;
+            height: 12px;
+            border: solid #000;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            margin-bottom: 2px;
+        }
+
+        .cell-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.5;
+            width: 100%;
+            resize: none;
+            height: 70px;
+            transition: color 0.3s;
+        }
+
+        .cell-input::placeholder {
+            color: #333;
+        }
+
+        .cell.done-cell .cell-input {
+            color: var(--muted);
+            text-decoration: line-through;
+        }
+
+        .empty-cell {
+            background: repeating-linear-gradient(-45deg,
+                    #040404,
+                    #040404 10px,
+                    #080808 10px,
+                    #080808 20px);
+            border: 1px dashed #1a1a1a;
+            border-radius: 8px;
+            opacity: 0.5;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .cell.pulse {
+            animation: pulse 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--text);
+            color: #000;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 13px;
+            padding: 16px 32px;
+            border-radius: 6px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            z-index: 1000;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 1000px) {
+            .grid-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .row-header {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding-bottom: 1rem;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding-top: 0;
+            }
+
+            .incentives-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrap">
+        <header>
+            <div class="logo-area">
+                <div class="logo">TASKMONSTER <span class="pro">PRO</span></div>
+                <div class="tagline">ADHD Day Planner &mdash; Own Your Hours</div>
+            </div>
+
+            <div class="date-nav">
+                <button onclick="shiftDay(-1)">&#9664; PREV</button>
+                <div class="date-label" id="date-label"></div>
+                <button onclick="shiftDay(1)">NEXT &#9654;</button>
+                <button onclick="goToday()">TODAY</button>
+            </div>
+        </header>
+
+        <div class="progress-section">
+            <div class="progress-header">
+                <div class="progress-title">Daily Progress</div>
+                <div class="progress-pct" id="pct-display">0%</div>
+            </div>
+
+            <div class="bar-track">
+                <div class="bar-fill" id="bar-fill"></div>
+
+                <div class="milestone-marker" id="m-30" style="left:30%">
+                    <div class="milestone-label">30%</div>
+                </div>
+                <div class="milestone-marker" id="m-50" style="left:50%">
+                    <div class="milestone-label">50%</div>
+                </div>
+                <div class="milestone-marker" id="m-100" style="left:100%">
+                    <div class="milestone-label">100%</div>
+                </div>
+            </div>
+
+            <div class="incentives-row">
+                <div class="incentive-chip" id="ic-30" onclick="editIncentive(30)">
+                    <div class="ic-label">&#9733; 30% REWARD</div>
+                    <div class="ic-val" id="ic-30-text">Click to set incentive...</div>
+                    <div class="ic-edit">EDIT</div>
+                </div>
+                <div class="incentive-chip" id="ic-50" onclick="editIncentive(50)">
+                    <div class="ic-label">&#9733;&#9733; 50% REWARD</div>
+                    <div class="ic-val" id="ic-50-text">Click to set incentive...</div>
+                    <div class="ic-edit">EDIT</div>
+                </div>
+                <div class="incentive-chip" id="ic-100" onclick="editIncentive(100)">
+                    <div class="ic-label">&#9733;&#9733;&#9733; 100% REWARD</div>
+                    <div class="ic-val" id="ic-100-text">Click to set incentive...</div>
+                    <div class="ic-edit">EDIT</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-container" id="grid-container">
+            <!-- Grid constructed by JS -->
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const WINDOWS = [
+            { id: 'chunk1', title: '11 AM – 3 PM', name: 'MORNING', hours: ['11:00 AM', '12:00 PM', '1:00 PM', '2:00 PM'] },
+            { id: 'chunk2', title: '5 PM – 9 PM', name: 'EVENING', hours: ['5:00 PM', '6:00 PM', '7:00 PM', '8:00 PM'] },
+            { id: 'chunk3', title: '11 PM – 2 AM', name: 'NIGHT', hours: ['11:00 PM', '12:00 AM', '1:00 AM'] }
+        ];
+
+        let currentDay = todayKey();
+        let lastMilestone = -1;
+        let initialLoad = true;
+
+        function todayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function shiftDay(n) {
+  const [y, m, d] = currentDay.split('-');
+  const date = new Date(y, m-1, d);
+  date.setDate(date.getDate() + n);
+  currentDay = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  initialLoad = true;
+  renderAll();
+}
+
+function goToday() {
+  currentDay = todayKey();
+  initialLoad = true;
+  renderAll();
+}
+
+function storageKey(sub) { return `taskmonster_${currentDay}_${sub}`; }
+function loadTasks() { try { return JSON.parse(localStorage.getItem(storageKey('tasks')) || '{}'); } catch { return {}; } }
+function saveTasks(data) { localStorage.setItem(storageKey('tasks'), JSON.stringify(data)); }
+
+function loadIncentives() { try { return JSON.parse(localStorage.getItem('taskmonster_incentives') || '{}'); } catch { return {}; } }
+function saveIncentives(data) { localStorage.setItem('taskmonster_incentives', JSON.stringify(data)); }
+
+function renderAll() {
+  const [y, m, d] = currentDay.split('-');
+  const dateObj = new Date(y, m-1, d);
+  const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('date-label').textContent = dateObj.toLocaleDateString('en-US', opts);
+  
+  renderGrid();
+  renderIncentives();
+  updateProgress(true);
+}
+
+function renderGrid() {
+  const container = document.getElementById('grid-container');
+  container.innerHTML = '';
+  const tasks = loadTasks();
+
+  WINDOWS.forEach(w => {
+    const row = document.createElement('div');
+    row.className = 'grid-row';
+    
+    // Row Header
+    const header = document.createElement('div');
+    header.className = 'row-header';
+    header.innerHTML = `
+      <div class="row-title">${w.title}</div>
+      <div class="row-subtitle">${w.name} CHUNK</div>
+    `;
+    row.appendChild(header);
+    
+    // Grid Cells
+    w.hours.forEach((h, i) => {
+      const key = `${w.id}_${i}`;
+      const taskObj = tasks[key] || { text: '', done: false };
+      
+      const cell = document.createElement('div');
+      cell.className = `cell ${taskObj.done ? 'done-cell' : ''}`;
+      
+      const headerDiv = document.createElement('div');
+      headerDiv.className = 'cell-header';
+      headerDiv.innerHTML = `<div class="cell-time">${h}</div>`;
+      
+      const checkbox = document.createElement('div');
+      checkbox.className = 'checkbox';
+      checkbox.onclick = () => toggleTask(key, cell);
+      headerDiv.appendChild(checkbox);
+      
+      const textarea = document.createElement('textarea');
+      textarea.className = 'cell-input';
+      textarea.placeholder = "Type task here...";
+      textarea.value = taskObj.text;
+      textarea.oninput = (e) => updateTask(key, e.target.value);
+      
+      cell.appendChild(headerDiv);
+      cell.appendChild(textarea);
+      row.appendChild(cell);
+    });
+    
+    // Empty cells for alignment if < 4 hours
+    const emptyCount = 4 - w.hours.length;
+    for (let i = 0; i < emptyCount; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-cell';
+      row.appendChild(empty);
+    }
+    
+    container.appendChild(row);
+  });
+}
+
+function updateTask(key, val) {
+  const tasks = loadTasks();
+  if(!tasks[key]) tasks[key] = { text: '', done: false };
+  tasks[key].text = val;
+  saveTasks(tasks);
+  updateProgress(false);
+}
+
+function toggleTask(key, cellEl) {
+  const tasks = loadTasks();
+  if(!tasks[key]) tasks[key] = { text: '', done: false };
+  tasks[key].done = !tasks[key].done;
+  saveTasks(tasks);
+  
+  if (tasks[key].done) {
+    cellEl.classList.add('done-cell');
+    cellEl.classList.remove('pulse');
+    void cellEl.offsetWidth; // trigger reflow
+    cellEl.classList.add('pulse');
+  } else {
+    cellEl.classList.remove('done-cell');
+  }
+  updateProgress(false);
+}
+
+function renderIncentives() {
+  const inc = loadIncentives();
+  [30, 50, 100].forEach(m => {
+    const el = document.getElementById(`ic-${m}-text`);
+    if(el) el.textContent = inc[m] || 'Click to set incentive...';
+  });
+}
+
+function editIncentive(pct) {
+  const inc = loadIncentives();
+  const current = inc[pct] || '';
+  const val = prompt(`Set your ${pct}% check-in incentive/reward:`, current);
+  if (val !== null) {
+    inc[pct] = val.trim();
+    saveIncentives(inc);
+    renderIncentives();
+  }
+}
+
+function updateProgress(isInit) {
+  const tasks = loadTasks();
+  let totalTasks = 0;
+  let doneTasks = 0;
+  
+  // Count tasks that actually have text or are explicitly checked
+  Object.values(tasks).forEach(t => {
+    if (t.text.trim().length > 0 || t.done) {
+      totalTasks++;
+      if (t.done) doneTasks++;
+    }
+  });
+  
+  const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+  
+  document.getElementById('bar-fill').style.width = pct + '%';
+  const pctDisplay = document.getElementById('pct-display');
+  pctDisplay.textContent = pct + '%';
+
+  [30, 50, 100].forEach(m => {
+    const chip = document.getElementById('ic-' + m);
+    const marker = document.getElementById('m-' + m);
+    if (pct >= m) {
+      chip.classList.add('unlocked');
+      marker.classList.add('reached');
+    } else {
+      chip.classList.remove('unlocked');
+      marker.classList.remove('reached');
+    }
+  });
+
+  if (!isInit) {
+    checkMilestone(pct);
+  } else {
+    // Determine the highest milestone already reached so we don't spam toast on load
+    if (pct >= 100) lastMilestone = 100;
+    else if (pct >= 50) lastMilestone = 50;
+    else if (pct >= 30) lastMilestone = 30;
+    else lastMilestone = -1;
+  }
+}
+
+function checkMilestone(pct) {
+  [30, 50, 100].forEach(m => {
+    if (pct >= m && lastMilestone < m) {
+      lastMilestone = m;
+      const inc = loadIncentives();
+      const reward = inc[m] || `Milestone ${m}% reached!`;
+      showToast(`✨ ${m}% CHECK-IN: ${reward}`);
+    }
+  });
+  if (pct < 30) {
+    lastMilestone = -1;
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// Initial boot
+renderAll();
+    </script>
+
+</body>
+
+</html>
