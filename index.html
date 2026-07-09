@@ -554,11 +554,12 @@
     <div class="toast" id="toast"></div>
 
     <script>
-        const WINDOWS = [
-            { id: 'chunk1', title: '11 AM – 3 PM', name: 'MORNING', hours: ['11:00 AM', '12:00 PM', '1:00 PM', '2:00 PM'] },
-            { id: 'chunk2', title: '5 PM – 9 PM', name: 'EVENING', hours: ['5:00 PM', '6:00 PM', '7:00 PM', '8:00 PM'] },
-            { id: 'chunk3', title: '11 PM – 2 AM', name: 'NIGHT', hours: ['11:00 PM', '12:00 AM', '1:00 AM'] }
-        ];
+       const WINDOWS = [
+    { id: 'chunk1', title: '9 AM – 12 PM', name: 'MORNING', hours: ['9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM'] },
+    { id: 'chunk2', title: '2 PM – 5 PM', name: 'AFTERNOON', hours: ['2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM'] },
+    { id: 'chunk3', title: '7 PM – 10 PM', name: 'EVENING', hours: ['7:00 PM', '8:00 PM', '9:00 PM', '10:00 PM'] },
+    { id: 'chunk4', title: '11 PM – 1 AM', name: 'NIGHT', hours: ['11:00 PM', '12:00 AM', '1:00 AM'] }
+];
 
         let currentDay = todayKey();
         let lastMilestone = -1;
